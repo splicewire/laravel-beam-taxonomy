@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Rushing\PermissionCascade\Support\CascadePolicyRegistrar;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Splicewire\Beam\Config\ConfigSectionRegistry;
 use Splicewire\Beam\Doctor\BeamDoctorManifest;
 use Splicewire\Beam\Graph\Edges\ParentEdge;
 use Splicewire\Beam\Install\BeamInstallManifest;
 use Splicewire\Beam\Particle\ParticleResource;
 use Splicewire\Beam\Particle\ParticleResourceRegistry;
+use Splicewire\Beam\Taxonomy\Config\BeamTaxonomySection;
 use Splicewire\Beam\Taxonomy\Models\Silo;
 use Splicewire\Beam\Taxonomy\Models\Tag;
 use Splicewire\Beam\Taxonomy\QueryBuilders\SiloQuery;
@@ -58,6 +60,23 @@ class BeamTaxonomyServiceProvider extends PackageServiceProvider
                 'shared/create_silos_table',
                 'tenant/add_external_ref_to_taxonomy_tables',
             ]);
+    }
+
+    public function packageRegistered(): void
+    {
+        // Declare the `beam.taxonomy` Config Section (ADR-0245). Deferred via callAfterResolving so a
+        // host that has no beam-core ConfigSectionRegistry bound simply skips it; side-effect-safe at
+        // boot (no config read, no storage touch). configurePackage already ->hasConfigFile('beam/taxonomy').
+        $this->callAfterResolving(
+            ConfigSectionRegistry::class,
+            static function (ConfigSectionRegistry $sections): void {
+                $sections->section(
+                    BeamTaxonomySection::class,
+                    owner: 'splicewire/laravel-beam-taxonomy',
+                    packageFile: dirname(__DIR__).'/config/beam/taxonomy.php',
+                );
+            },
+        );
     }
 
     public function packageBooted(): void
