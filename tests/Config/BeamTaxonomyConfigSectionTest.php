@@ -100,3 +100,36 @@ it('declares every key Host-tier / Deploy-effect with a clean declarations walk'
     // carries no secret keys, so no misdeclaration finding (secret-open-to-operator / secret-in-list / …).
     expect(ConfigSectionDeclarations::findings(BeamTaxonomySection::class))->toBe([]);
 });
+
+it('declares models, data and input as nullable class-strings: the gate takes null or a class and refuses junk', function () {
+    // Ticket 13 folded LOW 3: these leaves were declared `string`, but null is each one's real host value. A null
+    // model leaves its resource unregistered (the provider's class_exists guard), a null data class lets
+    // ParticleResource resolve its read Data from beam's registry, and a null input is ParticleResource's
+    // undeclared default. `?string` is strictly wider than `string`, so nothing that passed before is refused.
+    $schema = app(ConfigSectionSchema::class)->for(BeamTaxonomySection::class);
+    $gate = app(AcceptanceGate::class);
+
+    foreach ([['models', 'tag'], ['models', 'silo'], ['data', 'tag'], ['data', 'silo'], ['input', 'silo']] as [$group, $key]) {
+        $with = function (mixed $value) use ($group, $key): array {
+            $config = taxonomyDefaults();
+            $config[$group][$key] = $value;
+
+            return $config;
+        };
+
+        expect($gate->accepts($with(null), $schema))->toBeTrue("{$group}.{$key} accepts null");
+        expect($gate->accepts($with('App\\Models\\HostTaxonomyClass'), $schema))->toBeTrue("{$group}.{$key} accepts a class-string");
+
+        foreach (['int' => 42, 'list' => ['App\\Models\\HostTaxonomyClass'], 'true' => true] as $label => $junk) {
+            expect($gate->accepts($with($junk), $schema))->toBeFalse("{$group}.{$key} refuses {$label}");
+        }
+    }
+
+    // LOCKED, not intended: ParticleResource also takes input `false` (accept nothing), but the section schema
+    // cannot express it yet. data-schemas JsonSchemaGenerator::mapBuiltin() maps a PHP `false` member to
+    // "string", so `string|false|null` generates string-or-null and the gate refuses false. When that gap is
+    // fixed and input is declared with its false sentinel, this one assertion flips.
+    $config = taxonomyDefaults();
+    $config['input']['silo'] = false;
+    expect($gate->accepts($config, $schema))->toBeFalse('input.silo false is refused until data-schemas can express it');
+});

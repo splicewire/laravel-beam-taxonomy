@@ -17,8 +17,8 @@ use Splicewire\Beam\Enums\ConfigTier;
 class BeamTaxonomyInputConfig extends Data
 {
     public function __construct(
-        #[Title('Silo'), Description('The write/input DTO class the `silos` resource accepts on create/update (default the package\'s own SiloInputData); the provider passes it as the ParticleResource input.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
-        public string $silo,
+        #[Title('Silo'), Description('The write/input DTO class the `silos` resource accepts on create/update (default the package\'s own SiloInputData); the provider passes it as the ParticleResource input. Null leaves the input undeclared (the request body is snake-mapped whole); the accept-nothing false sentinel is not expressible yet.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
+        public ?string $silo,
     ) {
     }
 }
