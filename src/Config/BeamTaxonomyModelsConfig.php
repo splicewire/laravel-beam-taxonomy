@@ -16,9 +16,9 @@ use Splicewire\Beam\Enums\ConfigTier;
 class BeamTaxonomyModelsConfig extends Data
 {
     public function __construct(
-        #[Title('Tag'), Description('The Tag model class the `tags` resource binds to (default the package\'s own Splicewire\\Beam\\Taxonomy\\Models\\Tag). A host that layers tower/tenant behaviour rebinds this to its own subclass. Null leaves the resource unregistered.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
+        #[Title('Tag'), Description('The Tag model class the `tags` resource binds to (default the package\'s own Splicewire\\Beam\\Taxonomy\\Models\\Tag). A host that layers tower/tenant behaviour rebinds this to its own subclass. Null leaves the `tags` resource unregistered; HasTags, TaxonomyPivotSync and AuthorityAwareResolver fall back to the package Tag.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
         public ?string $tag,
-        #[Title('Silo'), Description('The Silo model class the `silos` resource binds to (default the package\'s own Splicewire\\Beam\\Taxonomy\\Models\\Silo). A host that layers tower/tenant behaviour rebinds this to its own subclass. Null leaves the resource unregistered.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
+        #[Title('Silo'), Description('The Silo model class the `silos` resource binds to (default the package\'s own Splicewire\\Beam\\Taxonomy\\Models\\Silo). A host that layers tower/tenant behaviour rebinds this to its own subclass. Null leaves the `silos` resource unregistered; SiloQuery, TaxonomyPivotSync and AuthorityAwareResolver fall back to the package Silo.'), ConfigKey(ceiling: ConfigTier::Host, effect: ConfigEffect::Deploy)]
         public ?string $silo,
     ) {
     }

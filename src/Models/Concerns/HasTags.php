@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Arr;
+use Splicewire\Beam\Taxonomy\Models\Tag;
 
 /**
  * HasTags
@@ -23,13 +24,17 @@ trait HasTags
 
     /**
      * The concrete, host-bound tag model class. Resolved from config so this concern never
-     * hardcodes a model FQCN (the extraction's parameterization point).
+     * hardcodes a model FQCN (the extraction's parameterization point). A null or unknown binding
+     * falls back to the package's own Tag, as TaxonomyPivotSync and AuthorityAwareResolver do: a
+     * null models.tag only unregisters the `tags` resource, never breaks a taggable model.
      *
      * @return class-string
      */
     protected static function tagModel(): string
     {
-        return config('beam.taxonomy.models.tag');
+        $model = config('beam.taxonomy.models.tag');
+
+        return is_string($model) && class_exists($model) ? $model : Tag::class;
     }
 
     public static function bootHasTags()

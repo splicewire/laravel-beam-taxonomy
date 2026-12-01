@@ -26,8 +26,10 @@ class SiloQuery extends ResourceQuery
     protected function baseQuery(Request $request): Builder
     {
         // Resolve the host-bound Silo model so a beam site that rebinds the model still gets the
-        // ownership-scoped base query. Falls back to the beam model.
-        $model = config('beam.taxonomy.models.silo', Silo::class);
+        // ownership-scoped base query. Falls back to the beam model when the binding is missing, null or
+        // not a class (a config default alone covers only a missing key).
+        $model = config('beam.taxonomy.models.silo');
+        $model = is_string($model) && class_exists($model) ? $model : Silo::class;
         Gate::authorize('viewAny', $model);
 
         // ASK the Gate for whatever policy is bound to the resolved model rather than naming a concrete
