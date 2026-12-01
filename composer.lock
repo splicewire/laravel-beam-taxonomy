@@ -13131,17 +13131,12 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "rushing/laravel-permission-cascade": 20,
-        "schemastud/laravel-data-schemas": 20,
-        "schemastud/laravel-frame": 20,
-        "splicewire/laravel-beam": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
