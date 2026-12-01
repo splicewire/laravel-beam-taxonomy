@@ -65,6 +65,23 @@ it('projects the configured silo declaration into Frame without replacing its mo
         ->and($definition->editable)->toBeTrue();
 });
 
+// cs13ds: input.silo is `string|false|null`. The provider is its only reader and hands it to ParticleResource
+// verbatim, so the accept-nothing `false` reaches the resource as false (not null, which would accept the whole body).
+it('passes an input.silo of false to the silos resource as accept-nothing', function () {
+    config()->set([
+        'beam.taxonomy.models.silo' => TaxonomyHostSilo::class,
+        'beam.taxonomy.data.silo' => SiloData::class,
+        'beam.taxonomy.input.silo' => false,
+    ]);
+    $registry = new ParticleResourceRegistry;
+    app()->instance(ParticleResourceRegistry::class, $registry);
+    $provider = new BeamTaxonomyServiceProvider(app());
+    $provider->register();
+    $provider->boot();
+
+    expect($registry->get('silos')->input)->toBeFalse();
+});
+
 // Integrator ruling c353ac01 / orch-lead 17:02Z: the silos registration DECLARES its row scope, the same cascade narrowing
 // SiloQuery's base applies, so Beam's read guard admits the cascade's all-row reader (a host that mounts silos without
 // SiloQuery, such as splicewire/www, refused its operator) and a member's rows do not change.

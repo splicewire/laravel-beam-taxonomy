@@ -125,11 +125,14 @@ it('declares models, data and input as nullable class-strings: the gate takes nu
         }
     }
 
-    // LOCKED, not intended: ParticleResource also takes input `false` (accept nothing), but the section schema
-    // cannot express it yet. data-schemas JsonSchemaGenerator::mapBuiltin() maps a PHP `false` member to
-    // "string", so `string|false|null` generates string-or-null and the gate refuses false. When that gap is
-    // fixed and input is declared with its false sentinel, this one assertion flips.
-    $config = taxonomyDefaults();
-    $config['input']['silo'] = false;
-    expect($gate->accepts($config, $schema))->toBeFalse('input.silo false is refused until data-schemas can express it');
+    // input.silo is declared `string|false|null`: ParticleResource's input also takes `false` (accept nothing), and
+    // data-schemas projects the literal as its own `{type: boolean, const: false}` arm, so the gate accepts false
+    // there and nowhere else. The model and data leaves stay `?string` and refuse it.
+    foreach ([['models', 'tag'], ['models', 'silo'], ['data', 'tag'], ['data', 'silo'], ['input', 'silo']] as [$group, $key]) {
+        $config = taxonomyDefaults();
+        $config[$group][$key] = false;
+        $accepts = $group === 'input';
+
+        expect($gate->accepts($config, $schema))->toBe($accepts, "{$group}.{$key} ".($accepts ? 'accepts' : 'refuses').' false');
+    }
 });

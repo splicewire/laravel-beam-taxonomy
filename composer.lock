@@ -4677,7 +4677,7 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/schemastud/laravel-data-schemas.git",
-                "reference": "7f861bb381e99e14d5716b6ec00371b13c0b453d"
+                "reference": "b614b68a4e15556e3a46234e5233bdebbdde932a"
             },
             "require": {
                 "galbar/jsonpath": "^3.0",
@@ -4761,7 +4761,7 @@
                 "spatie",
                 "validation"
             ],
-            "time": "2026-11-24T02:38:17+00:00"
+            "time": "2026-12-01T15:05:50+00:00"
         },
         {
             "name": "schemastud/laravel-frame",
