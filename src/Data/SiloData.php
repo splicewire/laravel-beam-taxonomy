@@ -5,6 +5,7 @@ namespace Splicewire\Beam\Taxonomy\Data;
 use Schemastud\DataSchemas\Attributes\Description;
 use Schemastud\DataSchemas\Attributes\Example;
 use Schemastud\DataSchemas\Contracts\SchemaIdentity;
+use Schemastud\Frame\Attributes\Column;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +24,7 @@ class SiloData extends Data implements SchemaIdentity
         #[Example('1f3c2a9e-7b6d-4c1a-8e2f-0a9b8c7d6e5f')]
         public string $id,
         #[Example('Policies')]
+        #[Column(sort: 0)]
         public string $name,
         #[Example('policies')]
         public ?string $slug = null,
@@ -30,6 +32,7 @@ class SiloData extends Data implements SchemaIdentity
         public ?string $parentId = null,
         #[Description('Full slash-delimited name path from the root, e.g. for breadcrumbs.')]
         #[Example('Policies / Refunds')]
+        #[Column(sort: 1)]
         public ?string $namePath = null,
         public ?int $childrenCount = null,
         #[Description('Derived compliance data filed into this silo (ontology ticket 04): concepts / rules / evidence extracted from the silo\'s source material. Null unless the read eager-counts them.')]
