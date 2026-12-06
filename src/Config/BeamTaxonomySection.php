@@ -19,7 +19,7 @@ use Splicewire\Beam\Enums\ConfigTier;
  * Every key is host-ceiling, deploy-effect: it shapes which classes and tables a beam site stands up
  * at deploy/install time, not runtime behaviour an operator or tenant tunes. None holds a credential.
  */
-#[ConfigRoot(root: 'beam.taxonomy', title: 'Beam taxonomy')]
+#[ConfigRoot(root: 'beam.taxonomy', title: 'Beam taxonomy', description: 'Where tags and silos are stored and served: their routes, database tables, models and data classes.')]
 class BeamTaxonomySection extends ConfigSection
 {
     public function __construct(
