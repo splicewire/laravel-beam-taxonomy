@@ -21,5 +21,8 @@ it('projects the silo name and path as readable roster columns without changing 
         'namePath' => 'Policies / Food Safety', 'childrenCount' => null,
         'conceptsCount' => null, 'rulesCount' => null, 'evidenceCount' => null,
     ])->and(SiloData::schemaName())->toBe('taxonomy/silo')
-        ->and(SiloData::schemaVersion())->toBe(1);
+        // The payload above is unchanged, but the SCHEMA is not: the two Column attributes are
+        // part of it, so taxonomy/silo/1 (frozen in the host, write-once) no longer matches and
+        // the host's SchemaDriftGate refuses v1. Version 2, with an identity v1 -> v2 step.
+        ->and(SiloData::schemaVersion())->toBe(2);
 });

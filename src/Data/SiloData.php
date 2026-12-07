@@ -46,8 +46,13 @@ class SiloData extends Data implements SchemaIdentity
         return 'taxonomy/silo';
     }
 
+    /**
+     * Version 2 (tower-is-splicewire 11f): `name` and `namePath` gained their Frame list columns
+     * (`#[Column(sort: 0|1)]`), a presentation-only change to the schema, so the v1 -> v2 step is the
+     * identity on a stored payload. v1 stays frozen as written: frozen ids are write-once.
+     */
     public static function schemaVersion(): int
     {
-        return 1;
+        return 2;
     }
 }
